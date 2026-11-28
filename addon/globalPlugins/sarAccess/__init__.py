@@ -11,11 +11,13 @@ from typing import cast, override
 import addonHandler
 import api
 import controlTypes
+import core
 import globalPluginHandler
 import inputCore
 import ui
 from logHandler import log
 from NVDAObjects import NVDAObject
+from NVDAObjects.IAccessible import getNVDAObjectFromEvent  # pyright: ignore[reportUnknownVariableType]
 from NVDAObjects.IAccessible import sysListView32
 from winBindings import user32
 
@@ -26,16 +28,44 @@ with contextlib.suppress(addonHandler.AddonError):
 GWL_STYLE = -16
 GWL_ID = -12
 WS_TABSTOP = 0x00010000
+ES_NUMBER = 0x2000
+GA_PARENT = 1
 GA_ROOT = 2
 GW_OWNER = 4
+OBJID_CLIENT = -4
+WM_COMMAND = 0x0111
+LVM_GETNEXTITEM = 0x100C
+LVNI_SELECTED = 2
+WM_GETTEXT = 0x000D
+WM_GETTEXTLENGTH = 0x000E
+IDOK = 1
+IDCANCEL = 2
 
 #: Titles of the SAR windows: the property sheet and its two detail dialogs.
 SAR_TITLES = ("Synchronous Audio Router", "Endpoint Details", "Application Details")
+#: Title of the SAR dialog that adds an endpoint.
+ENDPOINT_DETAILS_TITLE = "Endpoint Details"
 #: Combo boxes that SAR creates without WS_TABSTOP:
 #: hardware driver (1001), endpoint type (1103), application details (1320 to 1325).
 COMBO_IDS = frozenset({1001, 1103, *range(1320, 1326)})
+#: The Channel count field of Endpoint Details. SAR reads it with std::stoi, which throws
+#: when the text is empty, not a number or too large, and the exception crashes the audio program.
+CHANNEL_COUNT_ID = 1105
+#: Largest value std::stoi accepts (a 32-bit int).
+MAX_CHANNEL_COUNT = 2**31 - 1
 #: The endpoint list of the Endpoints tab.
 ENDPOINT_LIST_ID = 1004
+#: The application list of the Applications tab.
+APPLICATION_LIST_ID = 1202
+#: The check box that enables the application list.
+ENABLE_ROUTING_ID = 1200
+#: For each list, its Remove button and the column (one-based) that holds the row name.
+REMOVABLE_LISTS: dict[int, tuple[int, int]] = {
+	ENDPOINT_LIST_ID: (1006, 3),
+	APPLICATION_LIST_ID: (1204, 1),
+}
+#: The list of each Remove button.
+REMOVE_BUTTONS = {button: listID for listID, (button, _column) in REMOVABLE_LISTS.items()}
 
 #: Names for the SAR controls that have none, by control ID, with the role the control must have.
 #: Windows cannot link these controls to their label, so NVDA reads them without a name.
@@ -78,25 +108,50 @@ def isSarWindow(hwnd: int) -> bool:
 	return any(sarTitle in title for sarTitle in SAR_TITLES)
 
 
-def addTabStops(dialog: int) -> int:
-	"""Adds WS_TABSTOP to the SAR combo boxes inside dialog. Returns how many were changed."""
+def styleFix(hwnd: int) -> int:
+	"""The style bits that the SAR control hwnd lacks, or 0 if it lacks none."""
+	className = windowString(user32.GetClassName, hwnd)
+	controlId = user32.GetWindowLong(hwnd, GWL_ID)
+	if className == "ComboBox" and controlId in COMBO_IDS:
+		return WS_TABSTOP
+	if className == "Edit" and controlId == CHANNEL_COUNT_ID:
+		# Digits only: Windows refuses letters as they are typed.
+		return ES_NUMBER
+	return 0
+
+
+def fixStyles(dialog: int) -> int:
+	"""Adds the missing style bits to the SAR controls inside dialog. Returns how many were changed."""
 	changed = 0
 
 	def visit(hwnd: int, _lParam: int) -> bool:
 		nonlocal changed
-		if (
-			windowString(user32.GetClassName, hwnd) == "ComboBox"
-			and user32.GetWindowLong(hwnd, GWL_ID) in COMBO_IDS
-		):
+		fix = styleFix(hwnd)
+		if fix:
 			style = user32.GetWindowLong(hwnd, GWL_STYLE)
-			if not style & WS_TABSTOP:
-				user32.SetWindowLong(hwnd, GWL_STYLE, style | WS_TABSTOP)
+			if style & fix != fix:
+				user32.SetWindowLong(hwnd, GWL_STYLE, style | fix)
 				changed += 1
 		return True
 
 	# EnumChildWindows also visits the controls of the property sheet pages.
 	user32.EnumChildWindows(dialog, user32.WNDENUMPROC(visit), 0)
 	return changed
+
+
+def findControl(dialog: int, controlId: int) -> int:
+	"""The window of the control controlId inside dialog, or 0 if there is none."""
+	found = 0
+
+	def visit(hwnd: int, _lParam: int) -> bool:
+		nonlocal found
+		if user32.GetWindowLong(hwnd, GWL_ID) == controlId:
+			found = hwnd
+			return False
+		return True
+
+	user32.EnumChildWindows(dialog, user32.WNDENUMPROC(visit), 0)
+	return found
 
 
 #: Text in the user's language for the fixed English texts of SAR, as NVDA receives them:
@@ -209,10 +264,23 @@ def ownedBySar(hwnd: int) -> bool:
 	return False
 
 
+def windowOf(obj: NVDAObject | None) -> int:
+	"""The window of obj, or 0 if obj has none."""
+	return getattr(obj, "windowHandle", 0)
+
+
 def controlID(obj: NVDAObject) -> int:
 	"""The control ID of the window of obj, or 0 if obj has no window."""
-	hwnd: int = getattr(obj, "windowHandle", 0)
+	hwnd = windowOf(obj)
 	return user32.GetWindowLong(hwnd, GWL_ID) if hwnd else 0
+
+
+def objectOfWindow(hwnd: int, childID: int = 0) -> NVDAObject | None:
+	"""The NVDA object of the window hwnd, or of its child childID (one-based), or None."""
+	if not hwnd:
+		return None
+	# getNVDAObjectFromEvent is untyped.
+	return cast(NVDAObject | None, getNVDAObjectFromEvent(hwnd, OBJID_CLIENT, childID))
 
 
 def sarControlName(obj: NVDAObject) -> str | None:
@@ -222,6 +290,89 @@ def sarControlName(obj: NVDAObject) -> str | None:
 	if entry is None or obj.role != entry[0]:
 		return None
 	return entry[1]
+
+
+#: Time, in milliseconds, to wait for a focus event before speaking a message anyway.
+FOCUS_TIMEOUT = 500
+#: Time, in milliseconds, that SAR gets to remove a row before the focus goes back to the list.
+REMOVE_DELAY = 100
+
+
+class FocusAnnouncer:
+	"""Moves the focus, then speaks a message once NVDA has announced the new focus.
+
+	Speaking right away would not work: announcing the new focus cuts the message off.
+	"""
+
+	def __init__(self) -> None:
+		super().__init__()
+		self.message: str | None = None
+
+	def moveFocusAndSpeak(self, target: NVDAObject | None, message: str) -> None:
+		if target is None or windowOf(api.getFocusObject()) == windowOf(target):
+			# The focus does not move, so no focus event will cut the message off.
+			ui.message(message)
+			return
+		self.message = message
+		target.setFocus()
+		# In case no focus event comes.
+		core.callLater(FOCUS_TIMEOUT, self.speak)  # pyright: ignore[reportUnknownMemberType]
+
+	def speak(self) -> None:
+		"""Speaks the waiting message, if any."""
+		if self.message:
+			ui.message(self.message)
+			self.message = None
+
+
+announcer = FocusAnnouncer()
+
+
+def windowText(hwnd: int) -> str:
+	"""The text of the control hwnd, even in another process, such as what was typed in an edit field."""
+	length: int = user32.SendMessage(hwnd, WM_GETTEXTLENGTH, 0, 0)
+	buf = ctypes.create_unicode_buffer(length + 1)
+	_ = user32.SendMessage(hwnd, WM_GETTEXT, len(buf), ctypes.addressof(buf))
+	return buf.value
+
+
+def invalidChannelCount(dialog: int) -> int:
+	"""The Channel count field of dialog if SAR cannot read its text, otherwise 0."""
+	field = findControl(dialog, CHANNEL_COUNT_ID)
+	if not field:
+		return 0
+	text = windowText(field).strip()
+	if text.isascii() and text.isdigit() and int(text) <= MAX_CHANNEL_COUNT:
+		return 0
+	return field
+
+
+def removeSelectedRow(listHwnd: int) -> None:
+	"""Presses the Remove button of a SAR list, says what was removed, and puts the focus back on the list.
+
+	Without this, the focus stays on the Remove button, which SAR disables because no row is selected
+	any more, and NVDA says nothing.
+	"""
+	buttonID, nameColumn = REMOVABLE_LISTS[user32.GetWindowLong(listHwnd, GWL_ID)]
+	page = user32.GetAncestor(listHwnd, GA_PARENT)
+	button = findControl(page, buttonID)
+	index: int = user32.SendMessage(listHwnd, LVM_GETNEXTITEM, ctypes.c_size_t(-1).value, LVNI_SELECTED)
+	if index < 0 or not button or not user32.IsWindowEnabled(button):
+		# Translators: spoken when the user asks to remove a row of a SAR list and no row is selected.
+		ui.message(_("No row selected"))
+		return
+	row = objectOfWindow(listHwnd, index + 1)
+	name = row.columnText(nameColumn) if isinstance(row, SarListItem) else None
+	# The message a click sends; BN_CLICKED is 0, so the high word of wParam stays 0.
+	_posted = user32.PostMessage(page, WM_COMMAND, buttonID, button)
+	if name:
+		# Translators: spoken when a row of a SAR list is removed; {name} is the name of the row.
+		message = _("{name} removed").format(name=name)
+	else:
+		# Translators: spoken when a row of a SAR list is removed and the row has no name.
+		message = _("Removed")
+	listObj = objectOfWindow(listHwnd)
+	core.callLater(REMOVE_DELAY, announcer.moveFocusAndSpeak, listObj, message)  # pyright: ignore[reportUnknownMemberType]
 
 
 class SarObject(NVDAObject):
@@ -241,7 +392,64 @@ class SarObject(NVDAObject):
 
 	@override
 	def _get_description(self) -> str:
+		# SAR disables the application list and its buttons while this box is not checked,
+		# so Tab skips them without saying why.
+		if (
+			controlID(self) == ENABLE_ROUTING_ID
+			and self.role == controlTypes.Role.CHECKBOX
+			and controlTypes.State.CHECKED not in self.states
+		):
+			# Translators: description of the check box of the Applications tab of SAR, when it is not checked.
+			return _("Check this box to use the application list and its Add button.")
 		return translate(super()._get_description()) or ""
+
+
+class SarRemoveButton(SarObject):
+	"""A Remove button of SAR: says what it removed and puts the focus back on the list."""
+
+	__gestures = {"kb:space": "remove", "kb:enter": "remove", "kb:numpadEnter": "remove"}
+
+	def script_remove(self, gesture: inputCore.InputGesture) -> None:
+		page = user32.GetAncestor(windowOf(self), GA_PARENT)
+		removeSelectedRow(findControl(page, REMOVE_BUTTONS[controlID(self)]))
+
+
+class SarEndpointDetailsControl(SarObject):
+	"""A control of Endpoint Details: Alt+O checks Channel count before SAR reads it.
+
+	SAR reads it with std::stoi: an empty field, letters or a too large number crash the audio program.
+	"""
+
+	__gestures = {"kb:alt+o": "confirm"}
+
+	def script_confirm(self, gesture: inputCore.InputGesture) -> None:
+		field = invalidChannelCount(user32.GetAncestor(windowOf(self), GA_ROOT))
+		if not field:
+			gesture.send()
+			return
+		announcer.moveFocusAndSpeak(
+			objectOfWindow(field),
+			" ".join(
+				(
+					# Translators: spoken when OK is pressed in Endpoint Details of SAR and Channel count is not a number.
+					_("Channel count must be a number, such as 2."),
+					# Translators: spoken after "Channel count must be a number": SAR cannot read the field.
+					_("Otherwise SAR crashes, and the audio program with it."),
+				),
+			),
+		)
+
+
+class SarEndpointConfirmControl(SarEndpointDetailsControl):
+	"""A control of Endpoint Details on which Enter presses OK."""
+
+	__gestures = {"kb:enter": "confirm", "kb:numpadEnter": "confirm"}
+
+
+class SarEndpointOkButton(SarEndpointConfirmControl):
+	"""The OK button of Endpoint Details."""
+
+	__gestures = {"kb:space": "confirm"}
 
 
 class SarListItem(sysListView32.ListItem):
@@ -261,8 +469,21 @@ class SarListItem(sysListView32.ListItem):
 	def _getColumnHeader(self, column: int) -> str | None:
 		return translate(super()._getColumnHeader(column))
 
+	def columnText(self, column: int) -> str | None:
+		"""The text of the column column (one-based) of this row."""
+		return self._getColumnContent(column)
 
-class SarEndpointItem(SarListItem):
+
+class SarRemovableItem(SarListItem):
+	"""A row of the endpoint list or of the application list: Delete and Alt+R remove it."""
+
+	__gestures = {"kb:delete": "remove", "kb:numpadDelete": "remove", "kb:alt+r": "remove"}
+
+	def script_remove(self, gesture: inputCore.InputGesture) -> None:
+		removeSelectedRow(windowOf(self))
+
+
+class SarEndpointItem(SarRemovableItem):
 	"""A row of the SAR endpoint list.
 
 	SAR does nothing when Enter is pressed on it, so Windows presses the default button, Configure,
@@ -273,9 +494,39 @@ class SarEndpointItem(SarListItem):
 
 	def script_explainEdit(self, gesture: inputCore.InputGesture) -> None:
 		ui.message(
-			# Translators: spoken when Enter is pressed on an endpoint in SAR, which cannot edit endpoints.
-			_("SAR cannot edit an endpoint. To change it, remove it and add it again."),
+			" ".join(
+				(
+					# Translators: spoken when Enter is pressed on an endpoint in SAR, which cannot edit endpoints.
+					_("SAR cannot edit an endpoint. To change it, remove it and add it again."),
+					# Translators: spoken after "SAR cannot edit an endpoint": a new endpoint goes last.
+					_("It then goes to the end of the list."),
+					# Translators: spoken after "It then goes to the end of the list". The order of the
+					# endpoints is the order of their channels in the audio program.
+					_("The REAPER channels of the endpoints after it shift."),
+				),
+			),
 		)
+
+
+def isEndpointDetails(hwnd: int) -> bool:
+	"""Whether hwnd is the Endpoint Details dialog of SAR."""
+	return isSarWindow(hwnd) and ENDPOINT_DETAILS_TITLE in windowString(user32.InternalGetWindowText, hwnd)
+
+
+def overlayClass(obj: NVDAObject, hwnd: int) -> type[NVDAObject]:
+	"""The overlay class for obj, an object of a SAR window that is not a list row."""
+	controlId = controlID(obj)
+	isButton = obj.role == controlTypes.Role.BUTTON
+	if isEndpointDetails(user32.GetAncestor(hwnd, GA_ROOT)):
+		if controlId == IDCANCEL:
+			# Enter on Cancel must cancel; only Alt+O, which presses OK, is checked.
+			return SarEndpointDetailsControl
+		if controlId == IDOK and isButton:
+			return SarEndpointOkButton
+		return SarEndpointConfirmControl
+	if controlId in REMOVE_BUTTONS and isButton:
+		return SarRemoveButton
+	return SarObject
 
 
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
@@ -288,26 +539,36 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@override
 	def chooseNVDAObjectOverlayClasses(self, obj: NVDAObject, clsList: list[type[NVDAObject]]) -> None:
-		hwnd: int = getattr(obj, "windowHandle", 0)
+		hwnd = windowOf(obj)
 		if not hwnd or not ownedBySar(hwnd):
 			return
 		if sysListView32.ListItem in clsList:
 			# Not SarObject: its value and description would bring back the English MSAA description,
 			# which ListItem hides because the row name already reads every column.
-			isEndpoint = controlID(obj) == ENDPOINT_LIST_ID
-			clsList.insert(0, SarEndpointItem if isEndpoint else SarListItem)
+			listId = controlID(obj)
+			if listId == ENDPOINT_LIST_ID:
+				clsList.insert(0, SarEndpointItem)
+			elif listId == APPLICATION_LIST_ID:
+				clsList.insert(0, SarRemovableItem)
+			else:
+				clsList.insert(0, SarListItem)
 			return
-		clsList.insert(0, SarObject)
+		clsList.insert(0, overlayClass(obj, hwnd))
 
 	def fixWindow(self, obj: NVDAObject | None) -> None:
 		# Only window objects have a handle; the others are not SAR dialogs.
-		hwnd: int = getattr(obj, "windowHandle", 0)
+		hwnd = windowOf(obj)
 		if not hwnd or not isSarWindow(hwnd):
 			return
-		changed = addTabStops(hwnd)
+		changed = fixStyles(hwnd)
 		if changed:
-			log.debug(f"SAR Access: tab stop added to {changed} combo boxes in window {hwnd}")
+			log.debug(f"SAR Access: style fixed on {changed} controls in window {hwnd}")
 
 	def event_foreground(self, obj: NVDAObject, nextHandler: Callable[[], None]) -> None:
 		self.fixWindow(obj)
 		nextHandler()
+
+	def event_gainFocus(self, obj: NVDAObject, nextHandler: Callable[[], None]) -> None:
+		nextHandler()
+		# After the new focus is announced, so that it does not cut the message off.
+		announcer.speak()

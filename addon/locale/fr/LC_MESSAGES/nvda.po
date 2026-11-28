@@ -5,6 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 'sarAccess' '0.1.0'\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
+"POT-Creation-Date: 2026-11-28 19:43+0100\n"
 "PO-Revision-Date: 2026-11-28 19:30+0100\n"
 "Last-Translator: Enzo\n"
 "Language-Team: French\n"
@@ -16,186 +17,283 @@ msgstr ""
 
 #. Translators: name of the endpoint list in the Endpoints tab of SAR.
 #. Translators: group box of the SAR window, around the endpoint list.
+#: addon\globalPlugins\sarAccess\__init__.py:74
+#: addon\globalPlugins\sarAccess\__init__.py:170
 msgid "Windows Audio Devices"
 msgstr "Périphériques audio Windows"
 
 #. Translators: name of the application list in the Applications tab of SAR.
 #. Translators: a tab and a list of the SAR window, listing the applications with routing rules.
+#: addon\globalPlugins\sarAccess\__init__.py:76
+#: addon\globalPlugins\sarAccess\__init__.py:164
 msgid "Applications"
 msgstr "Applications"
 
 #. Translators: name of the Name field in the Endpoint Details dialog of SAR.
 #. Translators: label and column header in SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:78
+#: addon\globalPlugins\sarAccess\__init__.py:180
 msgid "Name"
 msgstr "Nom"
 
 #. Translators: name of the Channel count field in the Endpoint Details dialog of SAR.
 #. Translators: label in the Endpoint Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:80
+#: addon\globalPlugins\sarAccess\__init__.py:184
 msgid "Channel count"
 msgstr "Nombre de canaux"
 
 #. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
 #. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:82
+#: addon\globalPlugins\sarAccess\__init__.py:216
 msgid "Playback (System)"
 msgstr "Lecture (système)"
 
 #. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
 #. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:84
+#: addon\globalPlugins\sarAccess\__init__.py:218
 msgid "Playback (Communications)"
 msgstr "Lecture (communications)"
 
 #. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
 #. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:86
+#: addon\globalPlugins\sarAccess\__init__.py:220
 msgid "Playback (Multimedia)"
 msgstr "Lecture (multimédia)"
 
 #. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
 #. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:88
+#: addon\globalPlugins\sarAccess\__init__.py:222
 msgid "Recording (System)"
 msgstr "Enregistrement (système)"
 
 #. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
 #. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:90
+#: addon\globalPlugins\sarAccess\__init__.py:224
 msgid "Recording (Communications)"
 msgstr "Enregistrement (communications)"
 
 #. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
 #. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:92
+#: addon\globalPlugins\sarAccess\__init__.py:226
 msgid "Recording (Multimedia)"
 msgstr "Enregistrement (multimédia)"
 
 #. Translators: a tab of the SAR window, listing the virtual audio devices (endpoints).
+#: addon\globalPlugins\sarAccess\__init__.py:162
 msgid "Endpoints"
 msgstr "Périphériques"
 
 #. Translators: group box of the SAR window, around the hardware driver combo box.
+#: addon\globalPlugins\sarAccess\__init__.py:166
 msgid "Hardware Interface"
 msgstr "Interface matérielle"
 
 #. Translators: button of the SAR window that opens the control panel of the hardware driver.
+#: addon\globalPlugins\sarAccess\__init__.py:168
 msgid "Configure"
 msgstr "Configurer"
 
 #. Translators: button of the SAR window that adds an endpoint or an application.
+#: addon\globalPlugins\sarAccess\__init__.py:172
 msgid "Add"
 msgstr "Ajouter"
 
 #. Translators: button of the SAR window that removes an endpoint or an application.
+#: addon\globalPlugins\sarAccess\__init__.py:174
 msgid "Remove"
 msgstr "Supprimer"
 
 #. Translators: item of the hardware driver combo box of SAR, when no driver is chosen.
+#: addon\globalPlugins\sarAccess\__init__.py:176
 msgid "None"
 msgstr "Aucune"
 
 #. Translators: title of the SAR dialog that adds an endpoint.
+#: addon\globalPlugins\sarAccess\__init__.py:178
 msgid "Endpoint Details"
 msgstr "Détails du périphérique"
 
 #. Translators: label and column header in SAR: whether an endpoint is for playback or recording.
+#: addon\globalPlugins\sarAccess\__init__.py:182
 msgid "Type"
 msgstr "Type"
 
 #. Translators: column header of the endpoint list of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:186
 msgid "Channels"
 msgstr "Canaux"
 
 #. Translators: endpoint type in SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:188
 msgid "Playback"
 msgstr "Lecture"
 
 #. Translators: endpoint type in SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:190
 msgid "Recording"
 msgstr "Enregistrement"
 
 #. Translators: Cancel button of the SAR detail dialogs.
+#: addon\globalPlugins\sarAccess\__init__.py:192
 msgid "Cancel"
 msgstr "Annuler"
 
 #. Translators: check box of the Applications tab of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:194
 msgid "Enable per-application audio routing rules"
 msgstr "Activer les règles de routage audio par application"
 
 #. Translators: title of the SAR dialog that adds or edits an application.
+#: addon\globalPlugins\sarAccess\__init__.py:196
 msgid "Application Details"
 msgstr "Détails de l'application"
 
 #. Translators: label and column header in SAR: the path of an application.
+#: addon\globalPlugins\sarAccess\__init__.py:198
 msgid "Path"
 msgstr "Chemin"
 
 #. Translators: column header of the application list of SAR: whether the path is a regular expression.
+#: addon\globalPlugins\sarAccess\__init__.py:200
 msgid "Regex?"
 msgstr "Expression régulière ?"
 
 #. Translators: value of the Regex column of the application list of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:202
 msgid "Yes"
 msgstr "Oui"
 
 #. Translators: value of the Regex column of the application list of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:204
 msgid "No"
 msgstr "Non"
 
 #. Translators: check box of the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:206
 msgid "Use regular expressions"
 msgstr "Utiliser des expressions régulières"
 
 #. Translators: button of the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:208
 msgid "Running Applications..."
 msgstr "Applications en cours d'exécution..."
 
 #. Translators: button of the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:210
 msgid "Browse..."
 msgstr "Parcourir..."
 
 #. Translators: group box of the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:212
 msgid "Default Endpoints"
 msgstr "Périphériques par défaut"
 
 #. Translators: text of the Application Details dialog of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:214
 msgid "Application restart may be required."
 msgstr "Il faudra peut-être redémarrer l'application."
 
 #. Translators: first item of the default endpoint combo boxes of SAR.
+#: addon\globalPlugins\sarAccess\__init__.py:228
 msgid "Use system default"
 msgstr "Utiliser le périphérique par défaut du système"
 
 #. Translators: title of the SAR error messages.
+#: addon\globalPlugins\sarAccess\__init__.py:230
 msgid "Error"
 msgstr "Erreur"
 
 #. Translators: SAR error message.
+#: addon\globalPlugins\sarAccess\__init__.py:232
 msgid "Failed to initialize ASIO driver."
 msgstr "Impossible d'initialiser le pilote ASIO."
 
 #. Translators: SAR error message.
+#: addon\globalPlugins\sarAccess\__init__.py:234
 msgid "Failed to open ASIO driver."
 msgstr "Impossible d'ouvrir le pilote ASIO."
 
 #. Translators: SAR error message.
+#: addon\globalPlugins\sarAccess\__init__.py:236
 msgid "Failed to build the running application list."
 msgstr "Impossible d'obtenir la liste des applications en cours d'exécution."
 
 #. Translators: title of the file dialog of SAR that chooses an application.
+#: addon\globalPlugins\sarAccess\__init__.py:238
 msgid "Select Application"
 msgstr "Choisir une application"
 
 #. Translators: file type in the file dialog of SAR that chooses an application.
+#: addon\globalPlugins\sarAccess\__init__.py:240
 msgid "Executable files"
 msgstr "Fichiers exécutables"
 
+#. Translators: spoken when the user asks to remove a row of a SAR list and no row is selected.
+#: addon\globalPlugins\sarAccess\__init__.py:362
+msgid "No row selected"
+msgstr "Aucune ligne sélectionnée"
+
+#. Translators: spoken when a row of a SAR list is removed; {name} is the name of the row.
+#: addon\globalPlugins\sarAccess\__init__.py:370
+#, python-brace-format
+msgid "{name} removed"
+msgstr "{name} supprimé"
+
+#. Translators: spoken when a row of a SAR list is removed and the row has no name.
+#: addon\globalPlugins\sarAccess\__init__.py:373
+msgid "Removed"
+msgstr "Supprimé"
+
+#. Translators: description of the check box of the Applications tab of SAR, when it is not checked.
+#: addon\globalPlugins\sarAccess\__init__.py:403
+msgid "Check this box to use the application list and its Add button."
+msgstr "Cochez cette case pour utiliser la liste des applications et son bouton Ajouter."
+
+#. Translators: spoken when OK is pressed in Endpoint Details of SAR and Channel count is not a number.
+#: addon\globalPlugins\sarAccess\__init__.py:435
+msgid "Channel count must be a number, such as 2."
+msgstr "Le nombre de canaux doit être un nombre, par exemple 2."
+
+#. Translators: spoken after "Channel count must be a number": SAR cannot read the field.
+#: addon\globalPlugins\sarAccess\__init__.py:437
+msgid "Otherwise SAR crashes, and the audio program with it."
+msgstr "Sinon, SAR plante, et le logiciel audio avec lui."
+
 #. Translators: spoken when Enter is pressed on an endpoint in SAR, which cannot edit endpoints.
+#: addon\globalPlugins\sarAccess\__init__.py:500
 msgid "SAR cannot edit an endpoint. To change it, remove it and add it again."
-msgstr "SAR ne permet pas de modifier un périphérique. Pour le changer, supprimez-le puis ajoutez-le à nouveau."
+msgstr ""
+"SAR ne permet pas de modifier un périphérique. Pour le changer, supprimez-le "
+"puis ajoutez-le à nouveau."
+
+#. Translators: spoken after "SAR cannot edit an endpoint": a new endpoint goes last.
+#: addon\globalPlugins\sarAccess\__init__.py:502
+msgid "It then goes to the end of the list."
+msgstr "Il passe alors à la fin de la liste."
+
+#. Translators: spoken after "It then goes to the end of the list". The order of the
+#. endpoints is the order of their channels in the audio program.
+#: addon\globalPlugins\sarAccess\__init__.py:505
+msgid "The REAPER channels of the endpoints after it shift."
+msgstr "Les canaux REAPER des périphériques qui le suivaient se décalent."
 
 #. Add-on summary/title, usually the user visible name of the add-on
 #. Translators: Summary/title for this add-on
 #. to be shown on installation and add-on information found in add-on store
+#: buildVars.py:20
 msgid "SAR Access"
 msgstr "SAR Access"
 
 #. Add-on description
 #. Translators: Long description to be shown for this add-on on add-on information from add-on store
+#: buildVars.py:23
 msgid ""
 "Makes the Synchronous Audio Router (SAR) configuration window accessible:\n"
 "all combo boxes are reachable with Tab, unnamed lists and fields get a "
@@ -203,10 +301,13 @@ msgid ""
 "texts are read in the language of NVDA, and list rows are read in full."
 msgstr ""
 "Rend accessible la fenêtre de réglages de Synchronous Audio Router (SAR) :\n"
-"toutes les listes déroulantes sont atteintes avec Tab, les listes et les champs sans nom en reçoivent un,\n"
-"les textes sont lus en français, et les lignes des listes sont lues en entier."
+"toutes les listes déroulantes sont atteintes avec Tab, les listes et les "
+"champs sans nom en reçoivent un,\n"
+"les textes sont lus en français, et les lignes des listes sont lues en "
+"entier."
 
 #. Brief changelog for this version
 #. Translators: what's new content for the add-on version to be shown in the add-on store
+#: buildVars.py:30
 msgid "First version."
 msgstr "Première version."
