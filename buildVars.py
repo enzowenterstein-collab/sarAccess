@@ -24,10 +24,12 @@ addon_info = AddonInfo(
 accessible with NVDA. Everything can be reached with the keyboard, \
 and NVDA reads every list, field and row in your language."""),
 	# version
-	addon_version="0.1.0",
+	addon_version="0.1.1",
 	# Brief changelog for this version
-	# Translators: what's new content for the add-on version to be shown in the add-on store
-	addon_changelog=_("First version."),
+	addon_changelog=_(
+		# Translators: what's new content for the add-on version to be shown in the add-on store
+		"Fixes two crashes: an endpoint name longer than 63 characters, and a channel count outside 1 to 32.",
+	),
 	# Author(s)
 	addon_author="Enzo",
 	# URL for the add-on documentation support

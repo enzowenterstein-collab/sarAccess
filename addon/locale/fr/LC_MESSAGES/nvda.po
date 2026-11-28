@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 'sarAccess' '0.1.0'\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-11-28 20:59+0100\n"
+"POT-Creation-Date: 2026-11-28 21:06+0100\n"
 "PO-Revision-Date: 2026-11-28 19:30+0100\n"
 "Last-Translator: Enzo\n"
 "Language-Team: French\n"
@@ -328,8 +328,11 @@ msgstr ""
 "Synchronous Audio Router (SAR). Tout se parcourt au clavier, et NVDA lit "
 "chaque liste, chaque champ et chaque ligne en français."
 
-#. Brief changelog for this version
 #. Translators: what's new content for the add-on version to be shown in the add-on store
-#: buildVars.py:30
-msgid "First version."
-msgstr "Première version."
+#: buildVars.py:31
+msgid ""
+"Fixes two crashes: an endpoint name longer than 63 characters, and a channel "
+"count outside 1 to 32."
+msgstr ""
+"Corrige deux plantages : un nom de périphérique de plus de 63 caractères, et "
+"un nombre de canaux hors de 1 à 32."
