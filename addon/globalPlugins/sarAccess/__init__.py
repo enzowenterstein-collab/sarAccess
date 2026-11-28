@@ -6,7 +6,7 @@
 import contextlib
 import ctypes
 from collections.abc import Callable
-from typing import override
+from typing import cast, override
 
 import addonHandler
 import api
@@ -248,6 +248,12 @@ class SarListItem(sysListView32.ListItem):
 	"""A row of a SAR list: column headers and fixed values (Playback, Yes...) are translated."""
 
 	@override
+	def _get_name(self) -> str:
+		# Single-column fallback of ListItem: the row name is the plain MSAA name.
+		# NVDA's _get_name is untyped.
+		return translate(cast(str | None, super()._get_name())) or ""
+
+	@override
 	def _getColumnContent(self, column: int) -> str | None:
 		return translate(super()._getColumnContent(column))
 
@@ -285,10 +291,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		hwnd: int = getattr(obj, "windowHandle", 0)
 		if not hwnd or not ownedBySar(hwnd):
 			return
-		clsList.insert(0, SarObject)
 		if sysListView32.ListItem in clsList:
+			# Not SarObject: its value and description would bring back the English MSAA description,
+			# which ListItem hides because the row name already reads every column.
 			isEndpoint = controlID(obj) == ENDPOINT_LIST_ID
 			clsList.insert(0, SarEndpointItem if isEndpoint else SarListItem)
+			return
+		clsList.insert(0, SarObject)
 
 	def fixWindow(self, obj: NVDAObject | None) -> None:
 		# Only window objects have a handle; the others are not SAR dialogs.
