@@ -20,9 +20,9 @@ addon_info = AddonInfo(
 	addon_summary=_("SAR Access"),
 	# Add-on description
 	# Translators: Long description to be shown for this add-on on add-on information from add-on store
-	addon_description=_("""Makes the Synchronous Audio Router (SAR) configuration window accessible:
-all combo boxes are reachable with Tab, unnamed lists and fields get a name,
-texts are read in the language of NVDA, and list rows are read in full."""),
+	addon_description=_("""SAR Access makes the Synchronous Audio Router (SAR) configuration panel \
+accessible with NVDA. Everything can be reached with the keyboard, \
+and NVDA reads every list, field and row in your language."""),
 	# version
 	addon_version="0.1.0",
 	# Brief changelog for this version

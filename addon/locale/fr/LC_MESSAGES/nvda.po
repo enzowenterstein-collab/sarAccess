@@ -295,16 +295,13 @@ msgstr "SAR Access"
 #. Translators: Long description to be shown for this add-on on add-on information from add-on store
 #: buildVars.py:23
 msgid ""
-"Makes the Synchronous Audio Router (SAR) configuration window accessible:\n"
-"all combo boxes are reachable with Tab, unnamed lists and fields get a "
-"name,\n"
-"texts are read in the language of NVDA, and list rows are read in full."
+"SAR Access makes the Synchronous Audio Router (SAR) configuration panel "
+"accessible with NVDA. Everything can be reached with the keyboard, and NVDA "
+"reads every list, field and row in your language."
 msgstr ""
-"Rend accessible la fenêtre de réglages de Synchronous Audio Router (SAR) :\n"
-"toutes les listes déroulantes sont atteintes avec Tab, les listes et les "
-"champs sans nom en reçoivent un,\n"
-"les textes sont lus en français, et les lignes des listes sont lues en "
-"entier."
+"SAR Access rend accessible avec NVDA le panneau de configuration de "
+"Synchronous Audio Router (SAR). Tout se parcourt au clavier, et NVDA lit "
+"chaque liste, chaque champ et chaque ligne en français."
 
 #. Brief changelog for this version
 #. Translators: what's new content for the add-on version to be shown in the add-on store
