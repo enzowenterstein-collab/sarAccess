@@ -65,6 +65,8 @@ hooks = [
   # See https://github.com/nvaccess/nvda/blob/master/projectDocs/dev/codingStandards.md#encoding
   {
     id = "fix-byte-order-marker",
+    # Windows PowerShell 5.1 needs the BOM to read accented characters in our scripts.
+    exclude = "^outils/",
     types_or = [
       "python",
       "c",
