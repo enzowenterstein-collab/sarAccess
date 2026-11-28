@@ -22,7 +22,7 @@ addon_info = AddonInfo(
 	# Translators: Long description to be shown for this add-on on add-on information from add-on store
 	addon_description=_("""Makes the Synchronous Audio Router (SAR) configuration window accessible:
 all combo boxes are reachable with Tab, unnamed lists and fields get a name,
-and list rows are read in full."""),
+texts are read in the language of NVDA, and list rows are read in full."""),
 	# version
 	addon_version="0.1.0",
 	# Brief changelog for this version

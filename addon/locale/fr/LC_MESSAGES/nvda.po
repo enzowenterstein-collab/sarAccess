@@ -1,0 +1,212 @@
+# French translation of the sarAccess NVDA add-on.
+# Copyright (C) 2026 Enzo
+# This file is distributed under the same license as the 'sarAccess' package.
+msgid ""
+msgstr ""
+"Project-Id-Version: 'sarAccess' '0.1.0'\n"
+"Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
+"PO-Revision-Date: 2026-11-28 19:30+0100\n"
+"Last-Translator: Enzo\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. Translators: name of the endpoint list in the Endpoints tab of SAR.
+#. Translators: group box of the SAR window, around the endpoint list.
+msgid "Windows Audio Devices"
+msgstr "Périphériques audio Windows"
+
+#. Translators: name of the application list in the Applications tab of SAR.
+#. Translators: a tab and a list of the SAR window, listing the applications with routing rules.
+msgid "Applications"
+msgstr "Applications"
+
+#. Translators: name of the Name field in the Endpoint Details dialog of SAR.
+#. Translators: label and column header in SAR.
+msgid "Name"
+msgstr "Nom"
+
+#. Translators: name of the Channel count field in the Endpoint Details dialog of SAR.
+#. Translators: label in the Endpoint Details dialog of SAR.
+msgid "Channel count"
+msgstr "Nombre de canaux"
+
+#. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+#. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+msgid "Playback (System)"
+msgstr "Lecture (système)"
+
+#. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+#. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+msgid "Playback (Communications)"
+msgstr "Lecture (communications)"
+
+#. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+#. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+msgid "Playback (Multimedia)"
+msgstr "Lecture (multimédia)"
+
+#. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+#. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+msgid "Recording (System)"
+msgstr "Enregistrement (système)"
+
+#. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+#. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+msgid "Recording (Communications)"
+msgstr "Enregistrement (communications)"
+
+#. Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+#. Translators: label of a default endpoint combo box in the Application Details dialog of SAR.
+msgid "Recording (Multimedia)"
+msgstr "Enregistrement (multimédia)"
+
+#. Translators: a tab of the SAR window, listing the virtual audio devices (endpoints).
+msgid "Endpoints"
+msgstr "Périphériques"
+
+#. Translators: group box of the SAR window, around the hardware driver combo box.
+msgid "Hardware Interface"
+msgstr "Interface matérielle"
+
+#. Translators: button of the SAR window that opens the control panel of the hardware driver.
+msgid "Configure"
+msgstr "Configurer"
+
+#. Translators: button of the SAR window that adds an endpoint or an application.
+msgid "Add"
+msgstr "Ajouter"
+
+#. Translators: button of the SAR window that removes an endpoint or an application.
+msgid "Remove"
+msgstr "Supprimer"
+
+#. Translators: item of the hardware driver combo box of SAR, when no driver is chosen.
+msgid "None"
+msgstr "Aucune"
+
+#. Translators: title of the SAR dialog that adds an endpoint.
+msgid "Endpoint Details"
+msgstr "Détails du périphérique"
+
+#. Translators: label and column header in SAR: whether an endpoint is for playback or recording.
+msgid "Type"
+msgstr "Type"
+
+#. Translators: column header of the endpoint list of SAR.
+msgid "Channels"
+msgstr "Canaux"
+
+#. Translators: endpoint type in SAR.
+msgid "Playback"
+msgstr "Lecture"
+
+#. Translators: endpoint type in SAR.
+msgid "Recording"
+msgstr "Enregistrement"
+
+#. Translators: Cancel button of the SAR detail dialogs.
+msgid "Cancel"
+msgstr "Annuler"
+
+#. Translators: check box of the Applications tab of SAR.
+msgid "Enable per-application audio routing rules"
+msgstr "Activer les règles de routage audio par application"
+
+#. Translators: title of the SAR dialog that adds or edits an application.
+msgid "Application Details"
+msgstr "Détails de l'application"
+
+#. Translators: label and column header in SAR: the path of an application.
+msgid "Path"
+msgstr "Chemin"
+
+#. Translators: column header of the application list of SAR: whether the path is a regular expression.
+msgid "Regex?"
+msgstr "Expression régulière ?"
+
+#. Translators: value of the Regex column of the application list of SAR.
+msgid "Yes"
+msgstr "Oui"
+
+#. Translators: value of the Regex column of the application list of SAR.
+msgid "No"
+msgstr "Non"
+
+#. Translators: check box of the Application Details dialog of SAR.
+msgid "Use regular expressions"
+msgstr "Utiliser des expressions régulières"
+
+#. Translators: button of the Application Details dialog of SAR.
+msgid "Running Applications..."
+msgstr "Applications en cours d'exécution..."
+
+#. Translators: button of the Application Details dialog of SAR.
+msgid "Browse..."
+msgstr "Parcourir..."
+
+#. Translators: group box of the Application Details dialog of SAR.
+msgid "Default Endpoints"
+msgstr "Périphériques par défaut"
+
+#. Translators: text of the Application Details dialog of SAR.
+msgid "Application restart may be required."
+msgstr "Il faudra peut-être redémarrer l'application."
+
+#. Translators: first item of the default endpoint combo boxes of SAR.
+msgid "Use system default"
+msgstr "Utiliser le périphérique par défaut du système"
+
+#. Translators: title of the SAR error messages.
+msgid "Error"
+msgstr "Erreur"
+
+#. Translators: SAR error message.
+msgid "Failed to initialize ASIO driver."
+msgstr "Impossible d'initialiser le pilote ASIO."
+
+#. Translators: SAR error message.
+msgid "Failed to open ASIO driver."
+msgstr "Impossible d'ouvrir le pilote ASIO."
+
+#. Translators: SAR error message.
+msgid "Failed to build the running application list."
+msgstr "Impossible d'obtenir la liste des applications en cours d'exécution."
+
+#. Translators: title of the file dialog of SAR that chooses an application.
+msgid "Select Application"
+msgstr "Choisir une application"
+
+#. Translators: file type in the file dialog of SAR that chooses an application.
+msgid "Executable files"
+msgstr "Fichiers exécutables"
+
+#. Translators: spoken when Enter is pressed on an endpoint in SAR, which cannot edit endpoints.
+msgid "SAR cannot edit an endpoint. To change it, remove it and add it again."
+msgstr "SAR ne permet pas de modifier un périphérique. Pour le changer, supprimez-le puis ajoutez-le à nouveau."
+
+#. Add-on summary/title, usually the user visible name of the add-on
+#. Translators: Summary/title for this add-on
+#. to be shown on installation and add-on information found in add-on store
+msgid "SAR Access"
+msgstr "SAR Access"
+
+#. Add-on description
+#. Translators: Long description to be shown for this add-on on add-on information from add-on store
+msgid ""
+"Makes the Synchronous Audio Router (SAR) configuration window accessible:\n"
+"all combo boxes are reachable with Tab, unnamed lists and fields get a "
+"name,\n"
+"texts are read in the language of NVDA, and list rows are read in full."
+msgstr ""
+"Rend accessible la fenêtre de réglages de Synchronous Audio Router (SAR) :\n"
+"toutes les listes déroulantes sont atteintes avec Tab, les listes et les champs sans nom en reçoivent un,\n"
+"les textes sont lus en français, et les lignes des listes sont lues en entier."
+
+#. Brief changelog for this version
+#. Translators: what's new content for the add-on version to be shown in the add-on store
+msgid "First version."
+msgstr "Première version."
