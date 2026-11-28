@@ -6,9 +6,11 @@
 import contextlib
 import ctypes
 from collections.abc import Callable
+from typing import override
 
 import addonHandler
 import api
+import controlTypes
 import globalPluginHandler
 from logHandler import log
 from NVDAObjects import NVDAObject
@@ -21,12 +23,38 @@ with contextlib.suppress(addonHandler.AddonError):
 GWL_STYLE = -16
 GWL_ID = -12
 WS_TABSTOP = 0x00010000
+GA_ROOT = 2
 
 #: Titles of the SAR windows: the property sheet and its two detail dialogs.
 SAR_TITLES = ("Synchronous Audio Router", "Endpoint Details", "Application Details")
 #: Combo boxes that SAR creates without WS_TABSTOP:
 #: hardware driver (1001), endpoint type (1103), application details (1320 to 1325).
 COMBO_IDS = frozenset({1001, 1103, *range(1320, 1326)})
+
+#: Names for the SAR controls that have none, by control ID, with the role the control must have.
+#: Windows cannot link these controls to their label, so NVDA reads them without a name.
+CONTROL_NAMES: dict[int, tuple[controlTypes.Role, str]] = {
+	# Translators: name of the endpoint list in the Endpoints tab of SAR.
+	1004: (controlTypes.Role.LIST, _("Windows Audio Devices")),
+	# Translators: name of the application list in the Applications tab of SAR.
+	1202: (controlTypes.Role.LIST, _("Applications")),
+	# Translators: name of the Name field in the Endpoint Details dialog of SAR.
+	1101: (controlTypes.Role.EDITABLETEXT, _("Name")),
+	# Translators: name of the Channel count field in the Endpoint Details dialog of SAR.
+	1105: (controlTypes.Role.EDITABLETEXT, _("Channel count")),
+	# Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+	1320: (controlTypes.Role.COMBOBOX, _("Playback (System)")),
+	# Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+	1321: (controlTypes.Role.COMBOBOX, _("Playback (Communications)")),
+	# Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+	1322: (controlTypes.Role.COMBOBOX, _("Playback (Multimedia)")),
+	# Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+	1323: (controlTypes.Role.COMBOBOX, _("Recording (System)")),
+	# Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+	1324: (controlTypes.Role.COMBOBOX, _("Recording (Communications)")),
+	# Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
+	1325: (controlTypes.Role.COMBOBOX, _("Recording (Multimedia)")),
+}
 
 
 def windowString(getter: Callable[[int, ctypes.Array[ctypes.c_wchar], int], int], hwnd: int) -> str:
@@ -65,6 +93,28 @@ def addTabStops(dialog: int) -> int:
 	return changed
 
 
+def sarControlName(obj: NVDAObject) -> str | None:
+	"""The name to give obj if it is one of the unnamed SAR controls, otherwise None."""
+	hwnd: int = getattr(obj, "windowHandle", 0)
+	if not hwnd:
+		return None
+	entry = CONTROL_NAMES.get(user32.GetWindowLong(hwnd, GWL_ID))
+	# The role check leaves out the rows of the lists, which share the window of their list.
+	if entry is None or obj.role != entry[0]:
+		return None
+	if not isSarWindow(user32.GetAncestor(hwnd, GA_ROOT)):
+		return None
+	return entry[1]
+
+
+class SarNamedControl(NVDAObject):
+	"""A SAR control that gets its name from CONTROL_NAMES."""
+
+	@override
+	def _get_name(self) -> str:
+		return sarControlName(self) or ""
+
+
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	"""Fixes the SAR property sheet when it opens, in any process."""
 
@@ -72,6 +122,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		super().__init__()
 		# A SAR window may already be open, for instance after reloading plugins.
 		self.fixWindow(api.getForegroundObject())
+
+	@override
+	def chooseNVDAObjectOverlayClasses(self, obj: NVDAObject, clsList: list[type[NVDAObject]]) -> None:
+		if sarControlName(obj) is not None:
+			clsList.insert(0, SarNamedControl)
 
 	def fixWindow(self, obj: NVDAObject | None) -> None:
 		# Only window objects have a handle; the others are not SAR dialogs.
