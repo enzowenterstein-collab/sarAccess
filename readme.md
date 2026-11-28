@@ -11,7 +11,8 @@ The add-on works on the real SAR window, wherever it opens: from REAPER, from an
 * List rows are read in full.
 * Everything NVDA reads is translated.
 * Delete or Alt+R on a row of the endpoint or application list removes it. After a removal, NVDA says what was removed and puts the focus back on the list.
-* The Channel count field accepts only digits. If it is empty or not a number, OK is refused with a warning: SAR would crash, and the audio program with it.
+* The Channel count field accepts only digits. If it is empty, not a number, or not from 1 to 32, OK is refused with a warning: SAR would crash, and the audio program with it, or its endpoints would stop working.
+* The endpoint name is limited to 63 characters. A longer name would crash the audio program.
 * Enter on an endpoint explains how to change it, and that the channels of the endpoints after it shift in REAPER.
 * On the Applications tab, the check box says that it must be checked to use the application list.
 

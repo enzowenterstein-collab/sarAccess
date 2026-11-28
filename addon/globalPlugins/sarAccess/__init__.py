@@ -38,6 +38,7 @@ LVM_GETNEXTITEM = 0x100C
 LVNI_SELECTED = 2
 WM_GETTEXT = 0x000D
 WM_GETTEXTLENGTH = 0x000E
+EM_LIMITTEXT = 0x00C5
 IDOK = 1
 IDCANCEL = 2
 
@@ -48,11 +49,19 @@ ENDPOINT_DETAILS_TITLE = "Endpoint Details"
 #: Combo boxes that SAR creates without WS_TABSTOP:
 #: hardware driver (1001), endpoint type (1103), application details (1320 to 1325).
 COMBO_IDS = frozenset({1001, 1103, *range(1320, 1326)})
+#: The Name field of Endpoint Details.
+NAME_ID = 1101
+#: Longest endpoint name, in UTF-16 code units. SAR copies the name with wcscpy_s into a buffer of
+#: MAX_ENDPOINT_NAME_LENGTH + 1 characters (sar.h): a longer name ends the audio program.
+MAX_NAME_LENGTH = 63
 #: The Channel count field of Endpoint Details. SAR reads it with std::stoi, which throws
 #: when the text is empty, not a number or too large, and the exception crashes the audio program.
 CHANNEL_COUNT_ID = 1105
 #: Largest value std::stoi accepts (a 32-bit int).
-MAX_CHANNEL_COUNT = 2**31 - 1
+STOI_MAX = 2**31 - 1
+#: Most channels the SAR driver accepts for an endpoint (SAR_MAX_CHANNEL_COUNT, sar.h). Above it,
+#: the driver refuses the endpoint and SAR stops creating the endpoints (SarClient::createEndpoints).
+MAX_CHANNEL_COUNT = 32
 #: The endpoint list of the Endpoints tab.
 ENDPOINT_LIST_ID = 1004
 #: The application list of the Applications tab.
@@ -75,7 +84,7 @@ CONTROL_NAMES: dict[int, tuple[controlTypes.Role, str]] = {
 	# Translators: name of the application list in the Applications tab of SAR.
 	1202: (controlTypes.Role.LIST, _("Applications")),
 	# Translators: name of the Name field in the Endpoint Details dialog of SAR.
-	1101: (controlTypes.Role.EDITABLETEXT, _("Name")),
+	NAME_ID: (controlTypes.Role.EDITABLETEXT, _("Name")),
 	# Translators: name of the Channel count field in the Endpoint Details dialog of SAR.
 	1105: (controlTypes.Role.EDITABLETEXT, _("Channel count")),
 	# Translators: name of a default endpoint combo box in the Application Details dialog of SAR.
@@ -336,15 +345,43 @@ def windowText(hwnd: int) -> str:
 	return buf.value
 
 
-def invalidChannelCount(dialog: int) -> int:
-	"""The Channel count field of dialog if SAR cannot read its text, otherwise 0."""
+def crashWarning() -> str:
+	"""The sentence that follows the warning about a field of Endpoint Details that SAR cannot read."""
+	# Translators: spoken after a warning about a field of the Endpoint Details dialog of SAR.
+	return _("Otherwise SAR crashes, and the audio program with it.")
+
+
+def endpointDetailsProblem(dialog: int) -> tuple[int, str] | None:
+	"""The first field of the Endpoint Details dialog that SAR cannot use, with the message that says why.
+
+	None if both fields are fine.
+	"""
+	name = findControl(dialog, NAME_ID)
+	# Windows counts UTF-16 code units: a character outside the BMP, such as an emoji, counts twice.
+	if name and len(windowText(name).encode("utf-16-le")) // 2 > MAX_NAME_LENGTH:
+		# Translators: spoken when OK is pressed in Endpoint Details of SAR and the name is too long.
+		message = _("The name can have at most {count} characters.").format(count=MAX_NAME_LENGTH)
+		return name, f"{message} {crashWarning()}"
 	field = findControl(dialog, CHANNEL_COUNT_ID)
 	if not field:
-		return 0
+		return None
 	text = windowText(field).strip()
-	if text.isascii() and text.isdigit() and int(text) <= MAX_CHANNEL_COUNT:
-		return 0
-	return field
+	if not (text.isascii() and text.isdigit() and int(text) <= STOI_MAX):
+		# Translators: spoken when OK is pressed in Endpoint Details of SAR and Channel count is not a number.
+		message = _("Channel count must be a number from 1 to {max}, such as 2.").format(
+			max=MAX_CHANNEL_COUNT,
+		)
+		return field, f"{message} {crashWarning()}"
+	count = int(text)
+	if 1 <= count <= MAX_CHANNEL_COUNT:
+		return None
+	# Translators: spoken when OK is pressed in Endpoint Details of SAR and Channel count is 0 or too large.
+	message = _("Channel count must be from 1 to {max}.").format(max=MAX_CHANNEL_COUNT)
+	if count > MAX_CHANNEL_COUNT:
+		# Translators: spoken after "Channel count must be from 1 to 32" when the number is too large.
+		reason = _("Above {max}, the SAR driver refuses the endpoint, and SAR stops creating its endpoints.")
+		message = f"{message} {reason.format(max=MAX_CHANNEL_COUNT)}"
+	return field, message
 
 
 def removeSelectedRow(listHwnd: int) -> None:
@@ -415,29 +452,21 @@ class SarRemoveButton(SarObject):
 
 
 class SarEndpointDetailsControl(SarObject):
-	"""A control of Endpoint Details: Alt+O checks Channel count before SAR reads it.
+	"""A control of Endpoint Details: Alt+O checks Name and Channel count before SAR reads them.
 
-	SAR reads it with std::stoi: an empty field, letters or a too large number crash the audio program.
+	A too long name, or a Channel count that is empty, not a number or too large, crash the audio program.
+	More than 32 channels stop the SAR endpoints.
 	"""
 
 	__gestures = {"kb:alt+o": "confirm"}
 
 	def script_confirm(self, gesture: inputCore.InputGesture) -> None:
-		field = invalidChannelCount(user32.GetAncestor(windowOf(self), GA_ROOT))
-		if not field:
+		problem = endpointDetailsProblem(user32.GetAncestor(windowOf(self), GA_ROOT))
+		if problem is None:
 			gesture.send()
 			return
-		announcer.moveFocusAndSpeak(
-			objectOfWindow(field),
-			" ".join(
-				(
-					# Translators: spoken when OK is pressed in Endpoint Details of SAR and Channel count is not a number.
-					_("Channel count must be a number, such as 2."),
-					# Translators: spoken after "Channel count must be a number": SAR cannot read the field.
-					_("Otherwise SAR crashes, and the audio program with it."),
-				),
-			),
-		)
+		field, message = problem
+		announcer.moveFocusAndSpeak(objectOfWindow(field), message)
 
 
 class SarEndpointConfirmControl(SarEndpointDetailsControl):
@@ -563,6 +592,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		changed = fixStyles(hwnd)
 		if changed:
 			log.debug(f"SAR Access: style fixed on {changed} controls in window {hwnd}")
+		if isEndpointDetails(hwnd):
+			name = findControl(hwnd, NAME_ID)
+			if name:
+				# Windows then refuses longer text, typed or pasted.
+				_limited = user32.SendMessage(name, EM_LIMITTEXT, MAX_NAME_LENGTH, 0)
 
 	def event_foreground(self, obj: NVDAObject, nextHandler: Callable[[], None]) -> None:
 		self.fixWindow(obj)
